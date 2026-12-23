@@ -660,6 +660,12 @@ var safeLS=(function(){var mem={};return{getItem:function(k){try{return window.l
             <span id="sidebar-fandom-badge" class="ml-auto bg-[#3E2E5E] text-midnight-amethystSoft text-[11px] font-bold px-2 py-0.5 rounded-full">0</span>
           </button>
 
+          <button onclick="switchTab('skripsi')" id="nav-skripsi" class="nav-btn cozy-btn text-midnight-parchment/80 hover:text-midnight-parchmentLight hover:bg-[#32244D]/70 rounded-2xl flex-1 lg:flex-none flex items-center justify-center lg:justify-start gap-3 px-4 py-3 text-sm font-semibold transition-all duration-200 whitespace-nowrap">
+            <span class="text-base leading-none">🎓</span>
+            <span>Skripsi</span>
+            <span id="sidebar-skripsi-badge" class="ml-auto bg-[#3E2E5E] text-midnight-amethystSoft text-[11px] font-bold px-2 py-0.5 rounded-full">0</span>
+          </button>
+
           <button onclick="switchTab('pengaturan')" id="nav-pengaturan" class="nav-btn cozy-btn text-midnight-parchment/80 hover:text-midnight-parchmentLight hover:bg-[#32244D]/70 rounded-2xl flex-1 lg:flex-none flex items-center justify-center lg:justify-start gap-3 px-4 py-3 text-sm font-semibold transition-all duration-200 whitespace-nowrap">
             <span class="text-base leading-none">🔮</span>
             <span>Pengaturan</span>
@@ -1242,6 +1248,13 @@ var safeLS=(function(){var mem={};return{getItem:function(k){try{return window.l
       </section>
 
       <!-- ================================================================ -->
+      <!-- TAB: SKRIPSI (proposal + referensi)                               -->
+      <!-- ================================================================ -->
+      <section id="view-skripsi" class="hidden space-y-4 relative z-10">
+        <div id="thesis-root"></div>
+      </section>
+
+      <!-- ================================================================ -->
       <!-- TAB 5: PENGATURAN PROFIL, SEMESTER AKTIF & MATA KULIAH           -->
       <!-- ================================================================ -->
       <section id="view-pengaturan" class="hidden space-y-6 relative z-10">
@@ -1698,6 +1711,69 @@ var safeLS=(function(){var mem={};return{getItem:function(k){try{return window.l
     </div>
   </div>
 
+  <!-- ==================== MODAL: PROPOSAL SKRIPSI ==================== -->
+  <div id="thesis-modal" onclick="if(event.target===this)closeThesisModal()" class="fixed inset-0 bg-[#0E091A]/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="parchment-card w-full max-w-md rounded-2xl p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <h3 id="thesis-modal-title" class="font-story text-lg font-bold text-midnight-ink mb-4">Tambah Proposal</h3>
+      <label class="block text-xs font-bold text-midnight-ink mb-1" for="thesis-title">Judul proposal</label>
+      <textarea id="thesis-title" rows="2" maxlength="200" placeholder="Judul skripsi atau proposalmu" class="w-full bg-midnight-parchmentSoft border border-midnight-border rounded-xl px-3 py-2 text-sm text-midnight-ink focus:outline-none"></textarea>
+      <label class="block text-xs font-bold text-midnight-ink mt-3 mb-1" for="thesis-supervisor">Dosen pembimbing (opsional)</label>
+      <input id="thesis-supervisor" type="text" maxlength="80" class="w-full bg-midnight-parchmentSoft border border-midnight-border rounded-xl px-3 py-2 text-sm text-midnight-ink focus:outline-none">
+      <div class="grid grid-cols-2 gap-3 mt-3">
+        <div><label class="block text-xs font-bold text-midnight-ink mb-1" for="thesis-deadline">Tenggat (opsional)</label><input id="thesis-deadline" type="date" class="w-full bg-midnight-parchmentSoft border border-midnight-border rounded-xl px-3 py-2 text-sm text-midnight-ink focus:outline-none"></div>
+        <div><label class="block text-xs font-bold text-midnight-ink mb-1" for="thesis-status">Status</label>
+          <select id="thesis-status" class="w-full bg-midnight-parchmentSoft border border-midnight-border rounded-xl px-3 py-2 text-sm text-midnight-ink focus:outline-none"><option>Aktif</option><option>Rencana</option><option>Selesai</option></select></div>
+      </div>
+      <label class="block text-xs font-bold text-midnight-ink mt-3 mb-1" for="thesis-progress">Progres penulisan: <span id="thesis-progress-val">0</span>%</label>
+      <input id="thesis-progress" type="range" min="0" max="100" step="5" value="0" oninput="document.getElementById('thesis-progress-val').textContent=this.value" class="w-full">
+      <div class="mt-5 flex items-center justify-between gap-2">
+        <button type="button" id="thesis-delete-btn" onclick="deleteThesis()" class="hidden px-3 py-2 rounded-xl border border-[#B34759]/40 text-[#B34759] text-xs font-bold">Hapus Proposal</button>
+        <div class="flex gap-2 ml-auto">
+          <button type="button" onclick="closeThesisModal()" class="px-4 py-2 rounded-xl bg-midnight-ink/10 text-midnight-ink text-xs font-bold">Batal</button>
+          <button type="button" onclick="saveThesis()" class="cozy-btn px-5 py-2 rounded-xl bg-midnight-twilight text-midnight-gold text-xs font-bold border border-midnight-gold/30">Simpan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: TAMBAH / UBAH REFERENSI ==================== -->
+  <div id="ref-modal" onclick="if(event.target===this)closeRefModal()" class="fixed inset-0 bg-[#0E091A]/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="parchment-card w-full max-w-md rounded-2xl p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <h3 id="ref-modal-title" class="font-story text-lg font-bold text-midnight-ink">Tambah Referensi</h3>
+      <p id="ref-modal-sub" class="text-[11px] text-midnight-muted mb-4"></p>
+      <label class="block text-xs font-bold text-midnight-ink mb-1" for="ref-title">Judul</label>
+      <input id="ref-title" type="text" maxlength="250" placeholder="Judul jurnal atau buku" class="w-full bg-midnight-parchmentSoft border border-midnight-border rounded-xl px-3 py-2 text-sm text-midnight-ink focus:outline-none">
+      <div class="grid grid-cols-3 gap-3 mt-3">
+        <div class="col-span-2"><label class="block text-xs font-bold text-midnight-ink mb-1" for="ref-authors">Penulis</label><input id="ref-authors" type="text" maxlength="200" placeholder="Rahman, A., &amp; Putri, S." class="w-full bg-midnight-parchmentSoft border border-midnight-border rounded-xl px-3 py-2 text-sm text-midnight-ink focus:outline-none"></div>
+        <div><label class="block text-xs font-bold text-midnight-ink mb-1" for="ref-year">Tahun</label><input id="ref-year" type="text" inputmode="numeric" maxlength="4" placeholder="2023" class="w-full bg-midnight-parchmentSoft border border-midnight-border rounded-xl px-3 py-2 text-sm text-midnight-ink focus:outline-none"></div>
+      </div>
+      <p class="text-[10px] text-midnight-muted mt-1">Tulis nama penulis sesuai gaya APA agar sitasi otomatis rapi.</p>
+      <label class="block text-xs font-bold text-midnight-ink mt-3 mb-1" for="ref-journal">Nama jurnal / penerbit</label>
+      <input id="ref-journal" type="text" maxlength="150" class="w-full bg-midnight-parchmentSoft border border-midnight-border rounded-xl px-3 py-2 text-sm text-midnight-ink focus:outline-none">
+      <label class="block text-xs font-bold text-midnight-ink mt-3 mb-1" for="ref-url">Tautan atau DOI</label>
+      <input id="ref-url" type="text" maxlength="400" placeholder="https://... atau 10.xxxx/xxxx" class="w-full bg-midnight-parchmentSoft border border-midnight-border rounded-xl px-3 py-2 text-sm text-midnight-ink focus:outline-none">
+      <div class="text-xs font-bold text-midnight-ink mt-3 mb-1.5">Jenis</div>
+      <div id="ref-type-chips" class="flex flex-wrap gap-2"></div>
+      <div class="grid grid-cols-2 gap-3 mt-3">
+        <div><label class="block text-xs font-bold text-midnight-ink mb-1" for="ref-status">Status baca</label>
+          <select id="ref-status" class="w-full bg-midnight-parchmentSoft border border-midnight-border rounded-xl px-3 py-2 text-sm text-midnight-ink focus:outline-none"><option>Belum dibaca</option><option>Sedang dibaca</option><option>Sudah dibaca</option></select></div>
+      </div>
+      <div class="text-xs font-bold text-midnight-ink mt-3 mb-1.5">Dipakai di</div>
+      <div id="ref-chapter-chips" class="flex flex-wrap gap-2"></div>
+      <label class="block text-xs font-bold text-midnight-ink mt-3 mb-1" for="ref-note">Catatan saya (opsional)</label>
+      <textarea id="ref-note" rows="3" maxlength="600" placeholder="Poin penting yang bisa dikutip..." class="w-full journal-parchment font-hand text-xl border border-midnight-border rounded-xl px-3.5 py-2 text-midnight-ink focus:outline-none"></textarea>
+      <div class="mt-5 flex justify-end gap-2">
+        <button type="button" onclick="closeRefModal()" class="px-4 py-2 rounded-xl bg-midnight-ink/10 text-midnight-ink text-xs font-bold">Batal</button>
+        <button type="button" onclick="saveRef()" class="cozy-btn px-5 py-2 rounded-xl bg-midnight-twilight text-midnight-gold text-xs font-bold border border-midnight-gold/30">Simpan Referensi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PRATINJAU REFERENSI ==================== -->
+  <div id="ref-viewer-modal" onclick="if(event.target===this)closeRefViewer()" class="fixed inset-0 bg-[#0E091A]/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div id="ref-viewer-body" class="parchment-card w-full max-w-xl rounded-3xl p-5 sm:p-6 shadow-2xl max-h-[94vh] overflow-y-auto"></div>
+  </div>
+
   <!-- ==================== MODAL 6: FANDOM CORNER (TAMBAH / UBAH KOLEKSI) ==================== -->
   <div id="fandom-modal" class="fixed inset-0 bg-[#0E091A]/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="parchment-card w-full max-w-xl rounded-2xl p-5 sm:p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
@@ -2016,6 +2092,7 @@ var safeLS=(function(){var mem={};return{getItem:function(k){try{return window.l
     })();
     let fandoms = JSON.parse(safeLS.getItem('kuliah_witchy_cozy_fandoms')) || [];
     let photos = JSON.parse(safeLS.getItem('kuliah_witchy_cozy_photos')) || [];
+    let theses = JSON.parse(safeLS.getItem('kuliah_witchy_cozy_theses')) || [];
 
     const sessionFileBlobs = {};
 
@@ -2049,6 +2126,7 @@ var safeLS=(function(){var mem={};return{getItem:function(k){try{return window.l
         } catch (err2) { /* storage unavailable */ }
       }
       try { safeLS.setItem('kuliah_witchy_cozy_photos', JSON.stringify(photos)); } catch (e) { /* thumbs stay in cloud copy */ }
+      try { safeLS.setItem('kuliah_witchy_cozy_theses', JSON.stringify(theses)); } catch (e) { /* kept in cloud copy */ }
       if (typeof scheduleCloudSave === 'function') scheduleCloudSave();
     }
 
@@ -2173,7 +2251,7 @@ var safeLS=(function(){var mem={};return{getItem:function(k){try{return window.l
 
     // --- 3. NAVIGATION & TAB SWITCHING ---
     function switchTab(tabName) {
-      const views = ['dashboard', 'tugas', 'arsip', 'diary', 'memories', 'fandom', 'pengaturan'];
+      const views = ['dashboard', 'tugas', 'arsip', 'diary', 'memories', 'fandom', 'skripsi', 'pengaturan'];
       views.forEach(v => {
         document.getElementById(`view-${v}`).classList.add('hidden');
         const btn = document.getElementById(`nav-${v}`);
@@ -2193,6 +2271,7 @@ var safeLS=(function(){var mem={};return{getItem:function(k){try{return window.l
         diary: 'Buku Harian Bintang',
         memories: 'My Memories',
         fandom: 'Fandom Corner',
+        skripsi: 'Skripsi',
         pengaturan: 'Pengaturan Taman & Profil'
       };
       const headerTitle = document.getElementById('header-title');
@@ -2205,6 +2284,7 @@ var safeLS=(function(){var mem={};return{getItem:function(k){try{return window.l
       if (tabName === 'diary') renderDiaryList();
       if (tabName === 'memories') renderPhotos('memories');
       if (tabName === 'fandom') renderFandom();
+      if (tabName === 'skripsi') renderThesis();
       if (tabName === 'pengaturan') renderSettingsCoursesList();
     }
 
@@ -3462,7 +3542,7 @@ var safeLS=(function(){var mem={};return{getItem:function(k){try{return window.l
     }
 
     function exportAllData() {
-      const payload = { profile, activeCoursesList, tasks, archives: archives.map(a => ({ ...a, dataUrl: null })), diaries, fandoms, photos };
+      const payload = { profile, activeCoursesList, tasks, archives: archives.map(a => ({ ...a, dataUrl: null })), diaries, fandoms, photos, theses };
       const json = JSON.stringify(payload, null, 2);
       const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
       tryDownload(url, `Backup_Midnight_Garden_${new Date().toISOString().slice(0, 10)}.json`);
@@ -3875,6 +3955,342 @@ var safeLS=(function(){var mem={};return{getItem:function(k){try{return window.l
       else if (viewerOpen && e.key === 'ArrowRight') navPhoto(1);
     });
 
+
+    // ==================== SKRIPSI: PROPOSAL & REFERENSI ====================
+    const REF_TYPES = ['Teori', 'Metode', 'Penelitian Terdahulu', 'Buku'];
+    const REF_STATUSES = ['Belum dibaca', 'Sedang dibaca', 'Sudah dibaca'];
+    const REF_TYPE_COLOR = { 'Teori': '#7B5BC4', 'Metode': '#4C9F8A', 'Penelitian Terdahulu': '#E8708A', 'Buku': '#F2A65A' };
+    const REF_STATUS_CLS = { 'Belum dibaca': 'bg-[#E9E2F4] text-[#4B3586]', 'Sedang dibaca': 'bg-[#FBEFC9] text-[#7A5A00]', 'Sudah dibaca': 'bg-[#D9F0E6] text-[#1F6B4F]' };
+    const THESIS_CHAPTERS = ['Bab 1', 'Bab 2', 'Bab 3', 'Bab 4', 'Bab 5'];
+    let thesisOpenId = null, refFilter = 'all', refQuery = '';
+    let editingThesisId = null, editingRefId = null, viewingRefId = null;
+    let refFormType = 'Teori', refFormChapters = [];
+
+    function updateThesisBadge() {
+      const el = document.getElementById('sidebar-skripsi-badge');
+      if (el) el.textContent = theses.length;
+    }
+    function currentThesis() { return theses.find(t => t.id === thesisOpenId); }
+    function normalizeUrl(u) {
+      u = String(u || '').trim();
+      if (!u) return '';
+      if (/^https?:\/\//i.test(u)) return u;
+      if (/^10\.\d{4,}\//.test(u)) return 'https://doi.org/' + u;
+      if (/^doi\.org\//i.test(u)) return 'https://' + u;
+      if (/^[\w-]+(\.[\w-]+)+(\/|$)/.test(u)) return 'https://' + u;
+      return '';
+    }
+    function apaCitation(r) {
+      const end = (x) => { x = String(x || '').trim(); return x ? (/[.!?]$/.test(x) ? x : x + '.') : ''; };
+      const parts = [];
+      const a = end(r.authors); if (a) parts.push(a);
+      parts.push(`(${r.year || 't.t.'}).`);
+      const t = end(r.title); if (t) parts.push(t);
+      const j = end(r.journal); if (j) parts.push(j);
+      if (r.url) parts.push(r.url);
+      return parts.join(' ');
+    }
+    async function copyPlainText(text) {
+      try { await navigator.clipboard.writeText(text); showToast('Sitasi APA disalin!'); return; } catch (e) { /* fallback */ }
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      if (ok) showToast('Sitasi APA disalin!'); else showCopyText('Sitasi APA', text);
+    }
+
+    function openThesis(id) { thesisOpenId = id; refFilter = 'all'; refQuery = ''; renderThesis(); }
+    function closeThesis() { thesisOpenId = null; renderThesis(); }
+
+    function renderThesis() {
+      const root = document.getElementById('thesis-root');
+      updateThesisBadge();
+      if (!root) return;
+      const t = currentThesis();
+      if (!t) { thesisOpenId = null; renderThesisList(root); } else renderThesisDetail(root, t);
+    }
+
+    function renderThesisList(root) {
+      const addBtn = `<button type="button" onclick="openThesisModal()" class="cozy-btn px-5 py-2.5 rounded-xl bg-midnight-gold hover:bg-midnight-goldWarm text-midnight-ink text-xs font-bold">＋ Tambah Proposal</button>`;
+      const head = `<div class="flex flex-wrap items-end justify-between gap-3 mb-5">
+          <div><h2 class="font-story text-2xl font-bold text-midnight-parchmentLight">Skripsi</h2>
+          <p class="text-xs text-midnight-parchment/80 mt-1">Kumpulkan proposal, jurnal, dan referensi penelitianmu di satu tempat. Klik judul untuk membuka referensinya.</p></div>${addBtn}</div>`;
+      if (!theses.length) {
+        root.innerHTML = head + `<div class="parchment-card rounded-2xl p-8 text-center">
+          <p class="text-3xl">🎓</p>
+          <p class="font-story text-base font-bold text-midnight-ink mt-2">Belum ada proposal</p>
+          <p class="text-xs text-midnight-muted mt-1 mb-4">Tambah proposal skripsimu, lalu kumpulkan jurnal dan referensinya di dalamnya.</p>
+          <button type="button" onclick="openThesisModal()" class="cozy-btn px-5 py-2.5 rounded-xl bg-midnight-twilight text-midnight-gold text-xs font-bold border border-midnight-gold/30">Tambah Proposal</button></div>`;
+        return;
+      }
+      const stCls = { 'Aktif': 'bg-midnight-twilight text-midnight-gold', 'Rencana': 'bg-[#E2D8F2] text-[#4B3586]', 'Selesai': 'bg-[#D9F0E6] text-[#1F6B4F]' };
+      const cards = theses.map(t => {
+        const refs = t.refs || [];
+        const read = refs.filter(r => r.status === 'Sudah dibaca').length;
+        const dl = t.deadline ? `Tenggat: ${photoDateShort(t.deadline)}` : 'Belum ada tenggat';
+        return `<div class="parchment-card rounded-2xl p-5 flex flex-col">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold px-3 py-1 rounded-full ${stCls[t.status] || stCls['Aktif']}">${esc(t.status || 'Aktif')}</span>
+            <span class="text-[11px] text-midnight-muted">${esc(dl)}</span>
+          </div>
+          <button type="button" onclick="openThesis(${t.id})" class="text-left font-story text-lg font-bold text-midnight-ink mt-3 hover:underline leading-snug">${esc(t.title)}</button>
+          <p class="text-xs text-midnight-muted mt-1.5">${t.supervisor ? 'Pembimbing: ' + esc(t.supervisor) : 'Pembimbing belum diisi'}</p>
+          <div class="flex justify-between text-[11px] font-bold text-midnight-ink mt-4 mb-1.5"><span>Progres penulisan</span><span>${t.progress || 0}%</span></div>
+          <div class="h-2 rounded-full bg-[#E2D8F2]"><div class="h-2 rounded-full" style="width:${t.progress || 0}%;background:linear-gradient(90deg,#7B5BC4,#E8708A)"></div></div>
+          <div class="flex flex-wrap gap-2 mt-4">
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#F1E8F7] text-midnight-ink">${refs.length} referensi</span>
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#F1E8F7] text-midnight-ink">${read} sudah dibaca</span>
+          </div>
+          <div class="flex items-center justify-between mt-auto pt-4">
+            <button type="button" onclick="openThesis(${t.id})" class="text-sm font-bold text-midnight-amethyst hover:underline">Lihat referensi ›</button>
+            <button type="button" onclick="openThesisModal(${t.id})" class="text-[11px] font-bold text-midnight-muted hover:text-midnight-ink">Ubah</button>
+          </div></div>`;
+      }).join('');
+      root.innerHTML = head + `<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">${cards}
+        <button type="button" onclick="openThesisModal()" class="min-h-[220px] rounded-2xl border-2 border-dashed border-midnight-border bg-midnight-parchmentSoft/80 hover:bg-midnight-parchmentSoft text-midnight-ink flex flex-col items-center justify-center gap-2 text-sm font-bold">
+          <span class="text-2xl leading-none">＋</span>Tambah Proposal</button></div>`;
+    }
+
+    function renderThesisDetail(root, t) {
+      const refs = t.refs || [];
+      const cnt = (st) => refs.filter(r => r.status === st).length;
+      const stat = (n, l) => `<div class="parchment-card rounded-2xl px-4 py-3"><div class="font-story text-2xl font-bold text-midnight-ink">${n}</div><div class="text-xs text-midnight-muted">${l}</div></div>`;
+      const chips = ['all', ...REF_TYPES].map(c => {
+        const n = c === 'all' ? refs.length : refs.filter(r => r.type === c).length;
+        const label = c === 'all' ? `Semua · ${n}` : `${c}${n ? ' · ' + n : ''}`;
+        const cls = refFilter === c ? 'bg-midnight-gold text-midnight-ink border-midnight-gold' : 'bg-midnight-parchmentSoft text-midnight-ink border-midnight-border';
+        return `<button type="button" onclick="setRefFilter('${c}')" class="cozy-btn px-4 py-2 rounded-full border text-xs font-bold ${cls}">${esc(label)}</button>`;
+      }).join('');
+      root.innerHTML = `
+        <div class="text-xs text-midnight-parchment/80 mb-2"><button type="button" onclick="closeThesis()" class="hover:underline">Skripsi</button> &nbsp;›&nbsp; <b class="text-midnight-parchmentLight">${esc(t.title.length > 50 ? t.title.slice(0, 50) + '...' : t.title)}</b></div>
+        <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+          <div class="min-w-0 max-w-3xl">
+            <h2 class="font-story text-xl sm:text-2xl font-bold text-midnight-parchmentLight leading-snug">${esc(t.title)}</h2>
+            <p class="text-xs text-midnight-parchment/80 mt-1.5">${t.supervisor ? 'Pembimbing: ' + esc(t.supervisor) + ' · ' : ''}${t.deadline ? 'Tenggat: ' + photoDateShort(t.deadline) + ' · ' : ''}Progres ${t.progress || 0}%</p>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="openThesisModal(${t.id})" class="cozy-btn px-4 py-2.5 rounded-xl bg-midnight-parchmentSoft text-midnight-ink text-xs font-bold border border-midnight-border">Ubah</button>
+            <button type="button" onclick="openRefModal()" class="cozy-btn px-5 py-2.5 rounded-xl bg-midnight-gold hover:bg-midnight-goldWarm text-midnight-ink text-xs font-bold">＋ Tambah Referensi</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">${stat(refs.length, 'Total referensi')}${stat(cnt('Sudah dibaca'), 'Sudah dibaca')}${stat(cnt('Sedang dibaca'), 'Sedang dibaca')}${stat(cnt('Belum dibaca'), 'Belum dibaca')}</div>
+        <div class="flex flex-wrap items-center gap-2 mb-4">${chips}
+          <input id="ref-search" type="search" value="${esc(refQuery)}" oninput="setRefQuery(this.value)" placeholder="Cari judul atau penulis..." class="ml-auto min-w-[220px] bg-midnight-parchmentSoft border border-midnight-border rounded-full px-4 py-2 text-xs text-midnight-ink focus:outline-none">
+        </div>
+        <div id="ref-list" class="space-y-2.5"></div>`;
+      renderRefList();
+    }
+
+    function setRefFilter(c) { refFilter = c; renderThesis(); }
+    function setRefQuery(q) { refQuery = q; renderRefList(); }
+
+    function renderRefList() {
+      const el = document.getElementById('ref-list');
+      const t = currentThesis();
+      if (!el || !t) return;
+      const q = refQuery.trim().toLowerCase();
+      const list = (t.refs || [])
+        .filter(r => refFilter === 'all' || r.type === refFilter)
+        .filter(r => !q || `${r.title} ${r.authors} ${r.journal}`.toLowerCase().includes(q))
+        .sort((a, b) => b.id - a.id);
+      if (!list.length) {
+        el.innerHTML = `<div class="parchment-card rounded-2xl p-6 text-center text-xs text-midnight-muted">${(t.refs || []).length ? 'Tidak ada referensi yang cocok.' : 'Belum ada referensi. Klik "Tambah Referensi" untuk mulai mengumpulkan jurnal dan bukumu.'}</div>`;
+        return;
+      }
+      el.innerHTML = list.map(r => {
+        const meta = [r.authors, r.year, r.journal].filter(Boolean).join(' · ');
+        return `<button type="button" onclick="openRefViewer(${r.id})" class="w-full text-left flex flex-wrap sm:flex-nowrap items-center gap-3 parchment-card rounded-2xl px-4 py-3 hover:-translate-y-0.5 transition" style="border-left:6px solid ${REF_TYPE_COLOR[r.type] || '#7B5BC4'}">
+          <div class="flex-1 min-w-0">
+            <div class="font-story text-sm font-bold text-midnight-ink">${esc(r.title)}</div>
+            <div class="text-xs text-midnight-muted mt-0.5 truncate">${esc(meta)}</div>
+          </div>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#F1E8F7] text-midnight-ink whitespace-nowrap">${esc(r.type)}</span>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap ${REF_STATUS_CLS[r.status] || ''}">${esc(r.status)}</span>
+          <span class="text-midnight-amethyst font-bold">›</span></button>`;
+      }).join('');
+    }
+
+    // ---- Modal proposal ----
+    function openThesisModal(id) {
+      editingThesisId = id || null;
+      const t = id ? theses.find(x => x.id === id) : null;
+      document.getElementById('thesis-modal-title').textContent = t ? 'Ubah Proposal' : 'Tambah Proposal';
+      document.getElementById('thesis-title').value = t ? t.title : '';
+      document.getElementById('thesis-supervisor').value = t ? (t.supervisor || '') : '';
+      document.getElementById('thesis-deadline').value = t ? (t.deadline || '') : '';
+      document.getElementById('thesis-status').value = t ? (t.status || 'Aktif') : 'Aktif';
+      document.getElementById('thesis-progress').value = t ? (t.progress || 0) : 0;
+      document.getElementById('thesis-progress-val').textContent = t ? (t.progress || 0) : 0;
+      document.getElementById('thesis-delete-btn').classList.toggle('hidden', !t);
+      const m = document.getElementById('thesis-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeThesisModal() {
+      const m = document.getElementById('thesis-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function saveThesis() {
+      const title = document.getElementById('thesis-title').value.trim();
+      if (!title) { showToast('Isi judul proposal dulu.'); return; }
+      const data = {
+        title,
+        supervisor: document.getElementById('thesis-supervisor').value.trim(),
+        deadline: document.getElementById('thesis-deadline').value,
+        status: document.getElementById('thesis-status').value,
+        progress: parseInt(document.getElementById('thesis-progress').value, 10) || 0
+      };
+      if (editingThesisId) {
+        const t = theses.find(x => x.id === editingThesisId);
+        if (t) Object.assign(t, data);
+      } else {
+        const id = Date.now();
+        theses.unshift({ id, ...data, refs: [] });
+      }
+      saveData(); closeThesisModal(); renderThesis();
+      showToast('Proposal tersimpan!');
+    }
+    function deleteThesis() {
+      const t = theses.find(x => x.id === editingThesisId);
+      if (!t) return;
+      if (!confirm(`Hapus proposal "${t.title}" beserta ${(t.refs || []).length} referensinya?`)) return;
+      theses = theses.filter(x => x.id !== t.id);
+      if (thesisOpenId === t.id) thesisOpenId = null;
+      saveData(); closeThesisModal(); renderThesis();
+      showToast('Proposal dihapus.');
+    }
+
+    // ---- Modal referensi ----
+    function renderRefFormChips() {
+      document.getElementById('ref-type-chips').innerHTML = REF_TYPES.map(c => {
+        const cls = refFormType === c ? 'bg-midnight-twilight text-midnight-gold border-midnight-gold' : 'bg-white text-midnight-ink border-midnight-border';
+        return `<button type="button" onclick="refFormType='${c}';renderRefFormChips()" class="px-3.5 py-1.5 rounded-full border text-xs font-bold ${cls}">${c}</button>`;
+      }).join('');
+      document.getElementById('ref-chapter-chips').innerHTML = THESIS_CHAPTERS.map(c => {
+        const on = refFormChapters.includes(c);
+        const cls = on ? 'bg-midnight-twilight text-midnight-gold border-midnight-gold' : 'bg-white text-midnight-ink border-midnight-border';
+        return `<button type="button" onclick="toggleRefChapter('${c}')" class="px-3.5 py-1.5 rounded-full border text-xs font-bold ${cls}">${c}</button>`;
+      }).join('');
+    }
+    function toggleRefChapter(c) {
+      refFormChapters = refFormChapters.includes(c) ? refFormChapters.filter(x => x !== c) : [...refFormChapters, c];
+      renderRefFormChips();
+    }
+    function openRefModal(refId) {
+      const t = currentThesis();
+      if (!t) return;
+      editingRefId = refId || null;
+      const r = refId ? (t.refs || []).find(x => x.id === refId) : null;
+      document.getElementById('ref-modal-title').textContent = r ? 'Ubah Referensi' : 'Tambah Referensi';
+      document.getElementById('ref-modal-sub').textContent = `Untuk proposal: ${t.title.length > 60 ? t.title.slice(0, 60) + '...' : t.title}`;
+      document.getElementById('ref-title').value = r ? r.title : '';
+      document.getElementById('ref-authors').value = r ? (r.authors || '') : '';
+      document.getElementById('ref-year').value = r ? (r.year || '') : '';
+      document.getElementById('ref-journal').value = r ? (r.journal || '') : '';
+      document.getElementById('ref-url').value = r ? (r.url || '') : '';
+      document.getElementById('ref-status').value = r ? r.status : 'Belum dibaca';
+      document.getElementById('ref-note').value = r ? (r.note || '') : '';
+      refFormType = r ? r.type : 'Teori';
+      refFormChapters = r ? (r.usedIn || []).slice() : [];
+      renderRefFormChips();
+      closeRefViewer();
+      const m = document.getElementById('ref-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeRefModal() {
+      const m = document.getElementById('ref-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function saveRef() {
+      const t = currentThesis();
+      if (!t) return;
+      const title = document.getElementById('ref-title').value.trim();
+      if (!title) { showToast('Isi judul referensi dulu.'); return; }
+      const rawUrl = document.getElementById('ref-url').value.trim();
+      const url = normalizeUrl(rawUrl);
+      if (rawUrl && !url) { showToast('Tautan tidak valid. Gunakan https://... atau DOI.'); return; }
+      const data = {
+        title,
+        authors: document.getElementById('ref-authors').value.trim(),
+        year: document.getElementById('ref-year').value.trim(),
+        journal: document.getElementById('ref-journal').value.trim(),
+        url,
+        type: refFormType,
+        status: document.getElementById('ref-status').value,
+        note: document.getElementById('ref-note').value.trim(),
+        usedIn: refFormChapters.slice()
+      };
+      t.refs = t.refs || [];
+      if (editingRefId) {
+        const r = t.refs.find(x => x.id === editingRefId);
+        if (r) Object.assign(r, data);
+      } else {
+        t.refs.unshift({ id: Date.now(), added: todayISO(new Date()), ...data });
+      }
+      saveData(); closeRefModal(); renderThesis();
+      showToast('Referensi tersimpan!');
+    }
+
+    // ---- Pratinjau referensi ----
+    function openRefViewer(id) {
+      const t = currentThesis();
+      const r = t && (t.refs || []).find(x => x.id === id);
+      if (!r) return;
+      viewingRefId = id;
+      const meta = [['Penulis', r.authors], ['Tahun', r.year], ['Jurnal / penerbit', r.journal], ['Tautan', r.url ? r.url.replace(/^https?:\/\//i, '') : '']]
+        .map(([a, b]) => `<div class="min-w-0"><div class="text-[10px] uppercase tracking-wide text-midnight-muted">${a}</div><div class="text-[13px] font-semibold text-midnight-ink mt-0.5 break-words">${b ? esc(b) : '-'}</div></div>`).join('');
+      const used = (r.usedIn || []).length
+        ? `<div class="flex flex-wrap items-center gap-2 mt-3"><span class="text-[11px] font-bold text-midnight-ink">Dipakai di:</span>${r.usedIn.map(c => `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#E2D8F2] text-[#4B3586]">${esc(c)}</span>`).join('')}</div>` : '';
+      document.getElementById('ref-viewer-body').innerHTML = `
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-11 h-11 shrink-0 rounded-2xl bg-midnight-twilight text-midnight-gold flex items-center justify-center text-xl">🎓</div>
+          <div class="min-w-0"><p class="text-[11px] text-midnight-muted">Ditambahkan ${photoDateLong(r.added)}</p>
+          <h3 class="font-story text-base sm:text-lg font-bold text-midnight-ink leading-snug">${esc(r.title)}</h3></div>
+        </div>
+        <div class="flex flex-wrap gap-2 mb-3">
+          <span class="text-[11px] font-bold px-3 py-1 rounded-full bg-midnight-twilight text-midnight-gold">${esc(r.type)}</span>
+          <span class="text-[11px] font-bold px-3 py-1 rounded-full ${REF_STATUS_CLS[r.status] || ''}">${esc(r.status)}</span>
+        </div>
+        <div class="grid grid-cols-2 gap-x-5 gap-y-3 bg-midnight-parchmentSoft border border-midnight-border rounded-2xl p-4">${meta}</div>
+        ${r.note ? `<div class="text-[11px] font-bold text-midnight-ink mt-4 mb-1.5">Catatan saya</div><div class="journal-parchment font-hand text-xl rounded-xl px-3.5 py-2.5 text-midnight-ink whitespace-pre-line">${esc(r.note)}</div>` : ''}
+        ${used}
+        <div class="flex flex-wrap items-center justify-between gap-2 mt-5">
+          <div class="flex gap-2">
+            <button type="button" onclick="openRefModal(${r.id})" class="px-3 py-2 rounded-xl bg-white border border-midnight-border text-midnight-ink text-xs font-bold">Ubah</button>
+            <button type="button" onclick="deleteRef(${r.id})" class="px-3 py-2 rounded-xl border border-[#B34759]/40 text-[#B34759] text-xs font-bold">Hapus</button>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="copyRefCitation(${r.id})" class="px-3 py-2 rounded-xl bg-white border border-midnight-border text-midnight-ink text-xs font-bold">Salin sitasi (APA)</button>
+            ${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-white border border-midnight-border text-midnight-ink text-xs font-bold">Buka jurnal</a>` : ''}
+            <button type="button" onclick="closeRefViewer()" class="cozy-btn px-5 py-2 rounded-xl bg-midnight-twilight text-midnight-gold text-xs font-bold">Tutup</button>
+          </div>
+        </div>`;
+      const m = document.getElementById('ref-viewer-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeRefViewer() {
+      const m = document.getElementById('ref-viewer-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function copyRefCitation(id) {
+      const t = currentThesis();
+      const r = t && (t.refs || []).find(x => x.id === id);
+      if (r) copyPlainText(apaCitation(r));
+    }
+    function deleteRef(id) {
+      const t = currentThesis();
+      const r = t && (t.refs || []).find(x => x.id === id);
+      if (!r) return;
+      if (!confirm(`Hapus referensi "${r.title}"?`)) return;
+      t.refs = t.refs.filter(x => x.id !== id);
+      saveData(); closeRefViewer(); renderThesis();
+      showToast('Referensi dihapus.');
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { closeRefViewer(); closeRefModal(); closeThesisModal(); }
+    });
+
     function renderFandom() {
       const grid = document.getElementById('fandom-grid');
       if (!grid) return;
@@ -4202,7 +4618,7 @@ var safeLS=(function(){var mem={};return{getItem:function(k){try{return window.l
     const AUTO_PASSWORD = 'Ansya1119';
     const AUTO_LOGIN = !!(AUTO_EMAIL && AUTO_PASSWORD);
 
-    const LS_KEYS = ['profile', 'courses', 'tasks', 'archives', 'diaries', 'fandoms', 'photos'].map(k => 'kuliah_witchy_cozy_' + k);
+    const LS_KEYS = ['profile', 'courses', 'tasks', 'archives', 'diaries', 'fandoms', 'photos', 'theses'].map(k => 'kuliah_witchy_cozy_' + k);
 
     let sb = null, cloudUser = null, cloudReady = false, cloudTimer = null, cloudSaving = false, cloudStamp = null, suppressCloud = false;
 
@@ -4292,9 +4708,10 @@ var safeLS=(function(){var mem={};return{getItem:function(k){try{return window.l
         if (d.diaries) diaries = d.diaries;
         if (d.fandoms) fandoms = d.fandoms;
         if (d.photos) photos = d.photos;
+        if (d.theses) theses = d.theses;
         saveData();
       } finally { suppressCloud = false; }
-      [applyProfileUI, renderDashboard, renderFandom, () => renderPhotos('memories'), renderTasks, renderArchivePage, renderDiaryList, renderSettingsCoursesList].forEach(fn => { try { fn(); } catch (e) {} });
+      [applyProfileUI, renderDashboard, renderFandom, () => renderPhotos('memories'), renderThesis, renderTasks, renderArchivePage, renderDiaryList, renderSettingsCoursesList].forEach(fn => { try { fn(); } catch (e) {} });
       try { lucide.createIcons(); } catch (e) {}
     }
 
@@ -4328,7 +4745,7 @@ var safeLS=(function(){var mem={};return{getItem:function(k){try{return window.l
       cloudSaving = true;
       try {
         await uploadPendingArchiveFiles();
-        const payload = { profile, activeCoursesList, tasks, archives: archives.map(a => a.storagePath ? { ...a, dataUrl: null } : a), diaries, fandoms, photos };
+        const payload = { profile, activeCoursesList, tasks, archives: archives.map(a => a.storagePath ? { ...a, dataUrl: null } : a), diaries, fandoms, photos, theses };
         const { data, error } = await sb.from('app_data')
           .upsert({ user_id: cloudUser.id, data: payload, updated_at: new Date().toISOString() })
           .select('updated_at').single();
